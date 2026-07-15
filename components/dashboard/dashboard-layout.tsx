@@ -8,10 +8,12 @@ import { LayoutDashboard, CreditCard, PiggyBank, FileText, Settings, Search, Men
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useRouter } from "next/navigation"
+import { useAuth } from "@/components/auth/auth-provider"
 
 const navigation = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Accounts", href: "/accounts", icon: CreditCard },
+  { name: "Transactions", href: "/transactions", icon: Search },
   { name: "Budget", href: "/budget", icon: PiggyBank },
   { name: "Reports", href: "/reports", icon: FileText },
   { name: "Settings", href: "/settings", icon: Settings },
@@ -25,9 +27,10 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const pathname = usePathname()
   const router = useRouter()
+  const { logout } = useAuth()
 
   const handleSignOut = async () => {
-    // Clear all local storage data
+    await logout()
     localStorage.clear()
     router.push("/auth/login")
   }
@@ -38,14 +41,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="fixed inset-0 bg-black/20 backdrop-blur-sm" onClick={() => setSidebarOpen(false)} />
-          <div className="fixed inset-y-0 left-0 flex w-72 flex-col bg-sidebar shadow-2xl border-r border-sidebar-border">
-            <div className="flex h-16 items-center justify-between px-6 border-b border-sidebar-border">
-              <div className="flex items-center space-x-3">
-                <div className="w-8 h-8 bg-gradient-to-br from-primary to-primary/80 rounded-xl flex items-center justify-center shadow-lg">
-                  <Zap className="w-4 h-4 text-primary-foreground" />
-                </div>
-                <span className="text-xl font-bold text-sidebar-foreground font-sans">Blinq</span>
-              </div>
+          <div className="fixed inset-y-0 left-0 flex w-72 flex-col bg-background/80 backdrop-blur-3xl shadow-apple-glass border-0">
+            <div className="flex h-16 items-center justify-between px-6 border-0">
+              <Link href="/" className="flex items-center hover:opacity-80 transition-opacity">
+                <span className="text-2xl font-bold text-sidebar-foreground tracking-tighter font-sans">Blinq.</span>
+              </Link>
               <Button
                 variant="ghost"
                 size="sm"
@@ -65,7 +65,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                     className={`flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
                       isActive
                         ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
-                        : "text-sidebar-foreground hover:bg-sidebar-primary hover:text-sidebar-primary-foreground"
+                        : "text-sidebar-foreground hover:bg-black/5 dark:hover:bg-white/10 hover:text-foreground"
                     }`}
                     onClick={() => setSidebarOpen(false)}
                   >
@@ -75,7 +75,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                 )
               })}
             </nav>
-            <div className="border-t border-sidebar-border p-4">
+            <div className="border-0 p-4">
               <Button
                 variant="ghost"
                 className="w-full justify-start text-sidebar-foreground hover:bg-destructive/10 hover:text-destructive"
@@ -89,16 +89,12 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         </div>
       )}
 
-      {/* Desktop sidebar */}
-      <div className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-72 lg:flex-col">
-        <div className="flex flex-col flex-grow bg-sidebar border-r border-sidebar-border">
-          <div className="flex h-16 items-center px-6 border-b border-sidebar-border">
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-gradient-to-br from-primary to-primary/80 rounded-xl flex items-center justify-center shadow-lg">
-                <Zap className="w-4 h-4 text-primary-foreground" />
-              </div>
-              <span className="text-xl font-bold text-sidebar-foreground font-sans">Blinq</span>
-            </div>
+      <div className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-[280px] lg:flex-col lg:p-6 lg:pb-6">
+        <div className="flex flex-col flex-grow bg-background/60 backdrop-blur-3xl rounded-[32px] shadow-apple-soft border-0 overflow-hidden">
+          <div className="flex h-20 items-center px-8 border-0">
+            <Link href="/" className="flex items-center hover:opacity-80 transition-opacity">
+              <span className="text-2xl font-bold text-sidebar-foreground tracking-tighter font-sans">Blinq.</span>
+            </Link>
           </div>
 
           <div className="flex-1 flex flex-col">
@@ -106,6 +102,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
+                  id="global-search"
+                  name="search"
+                  autoComplete="off"
                   placeholder="Search..."
                   className="pl-10 bg-input border-border focus:ring-2 focus:ring-primary/20 focus:border-primary rounded-xl"
                 />
@@ -122,7 +121,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                     className={`flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
                       isActive
                         ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25"
-                        : "text-sidebar-foreground hover:bg-sidebar-primary hover:text-sidebar-primary-foreground"
+                        : "text-sidebar-foreground hover:bg-black/5 dark:hover:bg-white/10 hover:text-foreground"
                     }`}
                   >
                     <item.icon className="h-5 w-5" />
@@ -132,7 +131,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               })}
             </nav>
 
-            <div className="border-t border-sidebar-border p-4">
+            <div className="border-0 p-6">
               <Button
                 variant="ghost"
                 className="w-full justify-start text-sidebar-foreground hover:bg-destructive/10 hover:text-destructive transition-colors"
@@ -147,24 +146,21 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       </div>
 
       {/* Main content */}
-      <div className="lg:pl-72">
+      <div className="lg:pl-[280px]">
         <div className="sticky top-0 z-40 lg:hidden">
-          <div className="flex h-16 items-center gap-x-4 border-b border-border bg-background/95 backdrop-blur-sm px-4 shadow-sm">
+          <div className="flex h-16 items-center gap-x-4 border-0 bg-background/80 backdrop-blur-xl px-4 shadow-sm">
             <Button variant="ghost" size="sm" onClick={() => setSidebarOpen(true)} className="hover:bg-primary/10">
               <Menu className="h-5 w-5" />
             </Button>
-            <div className="flex items-center space-x-3">
-              <div className="w-6 h-6 bg-gradient-to-br from-primary to-primary/80 rounded-lg flex items-center justify-center shadow-md">
-                <Zap className="w-3 h-3 text-primary-foreground" />
-              </div>
-              <span className="font-bold text-foreground font-sans">Blinq</span>
-            </div>
+            <Link href="/" className="flex items-center hover:opacity-80 transition-opacity">
+              <span className="font-bold text-xl tracking-tighter text-foreground font-sans">Blinq.</span>
+            </Link>
           </div>
         </div>
 
         {/* Page content */}
         <main className="flex-1">
-          <div className="px-4 py-6 lg:px-8 max-w-7xl mx-auto">{children}</div>
+          <div className="px-4 py-8 lg:px-12 lg:py-12 max-w-[1400px] mx-auto">{children}</div>
         </main>
       </div>
     </div>
