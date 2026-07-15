@@ -1,5 +1,7 @@
 "use client"
 
+import Link from "next/link"
+
 import { useState, useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -85,7 +87,7 @@ function AccountCard({ account, onEdit, onDelete }: { account: Account; onEdit: 
   }
 
   return (
-    <Card className="border-border/50 bg-card/50 backdrop-blur-sm hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
+    <Card className="border-0 bg-card/50 backdrop-blur-sm hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
       <CardContent className="p-4 sm:p-6">
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center space-x-3 min-w-0 flex-1">
@@ -312,7 +314,7 @@ export default function AccountsContent({ user, profile }: { user: any; profile:
     <>
       <div className="space-y-6">
         {/* Account Summary */}
-        <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+        <Card className="border-0 bg-card/50 backdrop-blur-sm">
           <CardContent className="p-4 sm:p-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="flex items-center space-x-3 sm:space-x-4">
@@ -337,7 +339,7 @@ export default function AccountsContent({ user, profile }: { user: any; profile:
 
         {/* Accounts Grid */}
         {data.accounts.length === 0 ? (
-          <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+          <Card className="border-0 bg-card/50 backdrop-blur-sm">
             <CardContent className="p-12 text-center">
               <Building2 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
               <p className="text-muted-foreground mb-4">No accounts added yet</p>
@@ -362,14 +364,16 @@ export default function AccountsContent({ user, profile }: { user: any; profile:
 
         {/* Recent Transactions */}
         {data.transactions.length > 0 && (
-          <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+          <Card className="border-0 bg-card/50 backdrop-blur-sm">
             <CardHeader className="pb-4">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-lg sm:text-xl font-bold text-foreground font-sans">
                   Recent Transactions
                 </CardTitle>
-                <Button variant="outline" size="sm" className="border-border hover:bg-muted bg-transparent">
-                  View All
+                <Button variant="outline" size="sm" className="border-border hover:bg-muted bg-transparent" asChild>
+                  <Link href="/transactions">
+                    View All
+                  </Link>
                 </Button>
               </div>
             </CardHeader>
