@@ -7,6 +7,8 @@ import DashboardLayout from "@/components/dashboard/dashboard-layout"
 import DashboardHeader from "@/components/dashboard/dashboard-header"
 import DashboardContent from "@/components/dashboard/dashboard-content"
 
+import { DashboardProvider } from "@/components/dashboard/dashboard-context"
+
 export default function DashboardPage() {
   const { user, loading } = useAuth()
   const router = useRouter()
@@ -36,9 +38,11 @@ export default function DashboardPage() {
   }
 
   return (
-    <DashboardLayout>
-      <DashboardHeader user={user} profile={profile} />
-      <DashboardContent />
-    </DashboardLayout>
+    <DashboardProvider>
+      <DashboardLayout>
+        <DashboardHeader user={user} profile={profile} />
+        <DashboardContent />
+      </DashboardLayout>
+    </DashboardProvider>
   )
 }
