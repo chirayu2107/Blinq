@@ -1,17 +1,35 @@
+"use client"
+
+import { useAuth } from "@/components/auth/auth-provider"
+import { useRouter } from "next/navigation"
+import { useEffect } from "react"
 import DashboardLayout from "@/components/dashboard/dashboard-layout"
 import SettingsContent from "@/components/settings/settings-content"
 
 export default function SettingsPage() {
-  const mockUser = {
-    id: "local-user",
-    email: "user@example.com",
-    user_metadata: { full_name: "User" },
+  const { user, loading } = useAuth()
+  const router = useRouter()
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push("/auth/login")
+    }
+  }, [user, loading, router])
+
+  if (loading || !user) {
+    return (
+      <DashboardLayout>
+        <div className="flex h-[50vh] items-center justify-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
+      </DashboardLayout>
+    )
   }
 
-  const mockProfile = {
-    id: "local-user",
-    full_name: "User",
-    email: "user@example.com",
+  const profile = {
+    id: user.id,
+    full_name: user.fullName,
+    email: user.email,
   }
 
   return (
@@ -23,7 +41,7 @@ export default function SettingsPage() {
             <p className="text-muted-foreground text-lg mt-1">Manage your account and app preferences</p>
           </div>
         </div>
-        <SettingsContent user={mockUser} profile={mockProfile} />
+        <SettingsContent user={user} profile={profile} />
       </div>
     </DashboardLayout>
   )

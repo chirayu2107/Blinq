@@ -27,8 +27,11 @@ import {
   Camera,
   Save,
   AlertTriangle,
+  Loader2,
 } from "lucide-react"
 import { useState, useEffect } from "react"
+import { useAuth } from "@/components/auth/auth-provider"
+import { useToast } from "@/components/ui/use-toast"
 
 interface SettingsSectionProps {
   title: string
@@ -39,7 +42,7 @@ interface SettingsSectionProps {
 
 function SettingsSection({ title, description, icon, children }: SettingsSectionProps) {
   return (
-    <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+    <Card className="border-0 bg-card/50 backdrop-blur-sm">
       <CardHeader className="pb-4">
         <div className="flex items-center space-x-3">
           <div className="p-2 bg-gradient-to-br from-primary/10 to-primary/5 rounded-lg border border-primary/10">
@@ -89,6 +92,8 @@ function ProfileSettings({ user, profile }: { user: any; profile: any }) {
             <Label htmlFor="fullName">Full Name</Label>
             <Input
               id="fullName"
+              name="fullName"
+              autoComplete="name"
               defaultValue={profile?.full_name || ""}
               className="bg-input border-border focus:ring-2 focus:ring-primary/20 focus:border-primary"
             />
@@ -97,6 +102,8 @@ function ProfileSettings({ user, profile }: { user: any; profile: any }) {
             <Label htmlFor="email">Email Address</Label>
             <Input
               id="email"
+              name="email"
+              autoComplete="email"
               type="email"
               defaultValue={user?.email || ""}
               className="bg-input border-border focus:ring-2 focus:ring-primary/20 focus:border-primary"
@@ -106,13 +113,15 @@ function ProfileSettings({ user, profile }: { user: any; profile: any }) {
             <Label htmlFor="phone">Phone Number</Label>
             <Input
               id="phone"
+              name="phone"
+              autoComplete="tel"
               type="tel"
               placeholder="+1 (555) 123-4567"
               className="bg-input border-border focus:ring-2 focus:ring-primary/20 focus:border-primary"
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="timezone">Timezone</Label>
+            <Label>Timezone</Label>
             <Select defaultValue="america/new_york">
               <SelectTrigger className="bg-input border-border">
                 <SelectValue />
@@ -141,6 +150,41 @@ function ProfileSettings({ user, profile }: { user: any; profile: any }) {
 function SecuritySettings() {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false)
   const [showNewPassword, setShowNewPassword] = useState(false)
+  const [currentPassword, setCurrentPassword] = useState("")
+  const [newPassword, setNewPassword] = useState("")
+  const [isLoading, setIsLoading] = useState(false)
+  const { updatePassword } = useAuth()
+  const { toast } = useToast()
+
+  const handleUpdatePassword = async () => {
+    if (!newPassword || newPassword.length < 6) {
+      toast({
+        title: "Invalid Password",
+        description: "New password must be at least 6 characters long.",
+        variant: "destructive",
+      })
+      return
+    }
+
+    setIsLoading(true)
+    const { success, error } = await updatePassword(newPassword)
+    setIsLoading(false)
+
+    if (success) {
+      setNewPassword("")
+      setCurrentPassword("")
+      toast({
+        title: "Password Updated",
+        description: "Your password has been changed successfully.",
+      })
+    } else {
+      toast({
+        title: "Error",
+        description: error || "Failed to update password",
+        variant: "destructive",
+      })
+    }
+  }
 
   return (
     <SettingsSection
@@ -158,7 +202,11 @@ function SecuritySettings() {
               <div className="relative">
                 <Input
                   id="currentPassword"
+                  name="currentPassword"
+                  autoComplete="current-password"
                   type={showCurrentPassword ? "text" : "password"}
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
                   className="bg-input border-border focus:ring-2 focus:ring-primary/20 focus:border-primary pr-10"
                 />
                 <Button
@@ -177,7 +225,11 @@ function SecuritySettings() {
               <div className="relative">
                 <Input
                   id="newPassword"
+                  name="newPassword"
+                  autoComplete="new-password"
                   type={showNewPassword ? "text" : "password"}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
                   className="bg-input border-border focus:ring-2 focus:ring-primary/20 focus:border-primary pr-10"
                 />
                 <Button
@@ -192,8 +244,17 @@ function SecuritySettings() {
               </div>
             </div>
           </div>
-          <Button variant="outline" className="border-border hover:bg-muted bg-transparent">
-            <Key className="h-4 w-4 mr-2" />
+          <Button 
+            onClick={handleUpdatePassword}
+            disabled={isLoading}
+            variant="outline" 
+            className="border-border hover:bg-muted bg-transparent"
+          >
+            {isLoading ? (
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+            ) : (
+              <Key className="h-4 w-4 mr-2" />
+            )}
             Update Password
           </Button>
         </div>
@@ -309,17 +370,26 @@ function NotificationSettings() {
 
 function AppPreferences() {
   const [selectedCurrency, setSelectedCurrency] = useState<string>("inr")
+  const [selectedLanguage, setSelectedLanguage] = useState<string>("en")
 
   useEffect(() => {
-    // Load saved currency preference
+    // Load saved preferences
     const savedCurrency = localStorage.getItem("userCurrency") || "INR"
+    const savedLanguage = localStorage.getItem("userLanguage") || "en"
+    
     setSelectedCurrency(savedCurrency.toLowerCase())
+    setSelectedLanguage(savedLanguage)
   }, [])
 
   const handleCurrencyChange = (value: string) => {
     setSelectedCurrency(value)
     localStorage.setItem("userCurrency", value.toUpperCase())
-    // Trigger a page refresh to update all currency displays
+    window.location.reload()
+  }
+
+  const handleLanguageChange = (value: string) => {
+    setSelectedLanguage(value)
+    localStorage.setItem("userLanguage", value)
     window.location.reload()
   }
 
@@ -332,7 +402,7 @@ function AppPreferences() {
       <div className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label htmlFor="currency">Default Currency</Label>
+            <Label>Default Currency</Label>
             <Select value={selectedCurrency} onValueChange={handleCurrencyChange}>
               <SelectTrigger className="bg-input border-border">
                 <SelectValue />
@@ -347,8 +417,8 @@ function AppPreferences() {
             </Select>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="language">Language</Label>
-            <Select defaultValue="en">
+            <Label>Language</Label>
+            <Select value={selectedLanguage} onValueChange={handleLanguageChange}>
               <SelectTrigger className="bg-input border-border">
                 <SelectValue />
               </SelectTrigger>
