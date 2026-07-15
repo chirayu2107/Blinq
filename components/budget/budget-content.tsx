@@ -116,7 +116,7 @@ function BudgetCategoryCard({
   const IconComponent = getIconComponent(category.icon)
 
   return (
-    <Card className="border-border/50 bg-card/50 backdrop-blur-sm hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
+    <Card className="border-0 bg-card/50 backdrop-blur-sm hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
       <CardContent className="p-4 sm:p-6">
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center space-x-3 min-w-0 flex-1">
@@ -181,7 +181,7 @@ function BudgetGoalCard({ goal, onEdit, onDelete }: { goal: BudgetGoal; onEdit: 
   const daysLeft = Math.ceil((new Date(goal.deadline).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))
 
   return (
-    <Card className="border-border/50 bg-card/50 backdrop-blur-sm hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
+    <Card className="border-0 bg-card/50 backdrop-blur-sm hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
       <CardContent className="p-4 sm:p-6">
         <div className="flex items-start justify-between mb-4">
           <div className="min-w-0 flex-1">
@@ -451,7 +451,7 @@ export default function BudgetContent({ user, profile }: { user: any; profile: a
     <>
       <div className="space-y-6">
         {/* Budget Overview */}
-        <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+        <Card className="border-0 bg-card/50 backdrop-blur-sm">
           <CardContent className="p-4 sm:p-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
               <div className="flex items-center space-x-3 sm:space-x-4">
@@ -537,7 +537,7 @@ export default function BudgetContent({ user, profile }: { user: any; profile: a
         <div>
           <h2 className="text-lg sm:text-xl font-bold text-foreground font-sans mb-4">Budget Categories</h2>
           {filteredCategories.length === 0 ? (
-            <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+            <Card className="border-0 bg-card/50 backdrop-blur-sm">
               <CardContent className="p-12 text-center">
                 <PiggyBank className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                 <p className="text-muted-foreground mb-4">No budget categories for {selectedPeriod} period yet</p>
@@ -576,7 +576,7 @@ export default function BudgetContent({ user, profile }: { user: any; profile: a
             </Button>
           </div>
           {data.budgetGoals.length === 0 ? (
-            <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+            <Card className="border-0 bg-card/50 backdrop-blur-sm">
               <CardContent className="p-12 text-center">
                 <Target className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
                 <p className="text-muted-foreground mb-4">No savings goals yet</p>
