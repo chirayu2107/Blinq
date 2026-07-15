@@ -100,7 +100,14 @@ export function getFinancialData(): UserFinancialData {
   const stored = localStorage.getItem(STORAGE_KEY)
   if (stored) {
     try {
-      return JSON.parse(stored)
+      const parsed = JSON.parse(stored)
+      // If the user's local storage is essentially empty (from previous default state), force the new rich defaults
+      if (parsed.accounts && parsed.accounts.length === 0 && parsed.budgetCategories && parsed.budgetCategories.length === 0) {
+        const defaults = getDefaultData()
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaults))
+        return defaults
+      }
+      return parsed
     } catch (error) {
       console.error("Error parsing stored financial data:", error)
     }
@@ -129,7 +136,16 @@ function getDefaultData(): UserFinancialData {
     spendingData: [],
     accounts: [],
     transactions: [],
-    budgetCategories: [],
+    budgetCategories: [
+      { id: "cat_1", name: "Housing", icon: "Home", budgetAmount: 2000, spentAmount: 1800, color: "chart-1", period: "monthly", status: "warning" },
+      { id: "cat_2", name: "Food & Dining", icon: "Coffee", budgetAmount: 400, spentAmount: 250, color: "chart-2", period: "monthly", status: "on-track" },
+      { id: "cat_3", name: "Transportation", icon: "Car", budgetAmount: 400, spentAmount: 450, color: "chart-5", period: "monthly", status: "over-budget" },
+      { id: "cat_4", name: "Entertainment", icon: "Gamepad2", budgetAmount: 300, spentAmount: 150, color: "chart-4", period: "monthly", status: "on-track" },
+      { id: "cat_5", name: "Shopping", icon: "ShoppingCart", budgetAmount: 500, spentAmount: 200, color: "chart-3", period: "monthly", status: "on-track" },
+      { id: "cat_6", name: "Groceries", icon: "ShoppingCart", budgetAmount: 600, spentAmount: 450, color: "primary", period: "monthly", status: "on-track" },
+      { id: "cat_7", name: "Income", icon: "Target", budgetAmount: 0, spentAmount: 0, color: "secondary", period: "monthly", status: "on-track" },
+      { id: "cat_8", name: "Other", icon: "Book", budgetAmount: 200, spentAmount: 50, color: "secondary", period: "monthly", status: "on-track" }
+    ],
     budgetGoals: [],
   }
 }
