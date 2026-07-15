@@ -1,34 +1,33 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Updated color scheme for Blinq brand with cyan primary and amber accent */
-  --background: oklch(1 0 0); /* #ffffff */
-  --foreground: oklch(0.145 0 0); /* #4b5563 */
-  --card: oklch(1 0 0); /* #f9fafb */
-  --card-foreground: oklch(0.145 0 0); /* #4b5563 */
-  --popover: oklch(1 0 0); /* #ffffff */
-  --popover-foreground: oklch(0.145 0 0); /* #4b5563 */
-  --primary: oklch(0.205 0 0); /* #0891b2 cyan-600 */
-  --primary-foreground: oklch(0.985 0 0); /* #ffffff */
-  --secondary: oklch(0.97 0 0); /* #f59e0b amber */
-  --secondary-foreground: oklch(0.205 0 0); /* #4b5563 */
-  --muted: oklch(0.97 0 0); /* #f9fafb */
-  --muted-foreground: oklch(0.556 0 0); /* #4b5563 */
-  --accent: oklch(0.97 0 0); /* #f59e0b amber */
-  --accent-foreground: oklch(0.205 0 0); /* #4b5563 */
-  --destructive: oklch(0.577 0.245 27.325); /* #dc2626 */
-  --destructive-foreground: oklch(0.577 0.245 27.325); /* #dc2626 */
-  --border: oklch(0.922 0 0); /* #e5e7eb */
-  --input: oklch(0.922 0 0); /* #f9fafb */
+  /* Apple HIG Light Theme */
+  --background: #F5F5F7;
+  --foreground: #1D1D1F;
+  --card: #FFFFFF;
+  --card-foreground: #1D1D1F;
+  --popover: rgba(255, 255, 255, 0.7);
+  --popover-foreground: #1D1D1F;
+  --primary: #007AFF;
+  --primary-foreground: #FFFFFF;
+  --secondary: #E5E5EA;
+  --secondary-foreground: #1D1D1F;
+  --muted: #F4F4F5;
+  --muted-foreground: #6E6E73;
+  --accent: #E5E5EA;
+  --accent-foreground: #1D1D1F;
+  --destructive: #FF3B30;
+  --destructive-foreground: #FFFFFF;
+  --border: rgba(0, 0, 0, 0.05); /* Practically invisible, used for crispness where shadows fail */
+  --input: rgba(0, 0, 0, 0.05);
   --ring: oklch(0.708 0 0); /* #0891b2 */
-  --chart-1: oklch(0.646 0.222 41.116); /* Cyan for primary charts */
-  --chart-2: oklch(0.6 0.118 184.704); /* Amber for secondary */
-  --chart-3: oklch(0.398 0.07 227.392); /* Teal variant */
-  --chart-4: oklch(0.828 0.189 84.429); /* Green for positive */
-  --chart-5: oklch(0.769 0.188 70.08); /* Red for negative */
+  --chart-1: #32ADE6; /* Cyan */
+  --chart-2: #FF9500; /* Orange */
+  --chart-3: #34C759; /* Green */
+  --chart-4: #AF52DE; /* Purple */
+  --chart-5: #FF3B30; /* Red */
   --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0); /* #ffffff */
   --sidebar-foreground: oklch(0.145 0 0); /* #4b5563 */
@@ -40,32 +39,33 @@
   --sidebar-ring: oklch(0.708 0 0); /* #0891b2 */
 }
 
-.dark {
-  /* Updated dark mode colors to maintain Blinq brand consistency */
-  --background: oklch(0.145 0 0); /* Dark background */
-  --foreground: oklch(0.985 0 0); /* Light text */
-  --card: oklch(0.145 0 0); /* Dark card */
-  --card-foreground: oklch(0.985 0 0); /* Light card text */
-  --popover: oklch(0.145 0 0); /* Dark popover */
-  --popover-foreground: oklch(0.985 0 0); /* Light popover text */
-  --primary: oklch(0.985 0 0); /* Lighter cyan for dark mode */
-  --primary-foreground: oklch(0.205 0 0); /* Dark text on primary */
-  --secondary: oklch(0.269 0 0); /* Lighter amber for dark mode */
-  --secondary-foreground: oklch(0.985 0 0); /* Dark text on secondary */
-  --muted: oklch(0.269 0 0); /* Dark muted */
-  --muted-foreground: oklch(0.708 0 0); /* Muted text */
-  --accent: oklch(0.269 0 0); /* Lighter amber accent */
-  --accent-foreground: oklch(0.985 0 0); /* Dark text on accent */
-  --destructive: oklch(0.396 0.141 25.723); /* Lighter red for dark mode */
-  --destructive-foreground: oklch(0.637 0.237 25.331); /* Light text on destructive */
-  --border: oklch(0.269 0 0); /* Dark border */
-  --input: oklch(0.269 0 0); /* Dark input */
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Apple HIG Dark Theme */
+  --background: #000000;
+  --foreground: #F5F5F7;
+  --card: #1C1C1E;
+  --card-foreground: #F5F5F7;
+  --popover: rgba(28, 28, 30, 0.7);
+  --popover-foreground: #F5F5F7;
+  --primary: #0A84FF;
+  --primary-foreground: #FFFFFF;
+  --secondary: #2C2C2E;
+  --secondary-foreground: #F5F5F7;
+  --muted: #1C1C1E;
+  --muted-foreground: #98989D;
+  --accent: #2C2C2E;
+  --accent-foreground: #F5F5F7;
+  --destructive: #FF453A;
+  --destructive-foreground: #FFFFFF;
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.1);
   --ring: oklch(0.439 0 0); /* Lighter cyan ring */
-  --chart-1: oklch(0.488 0.243 264.376); /* Lighter cyan for charts */
-  --chart-2: oklch(0.696 0.17 162.48); /* Lighter amber */
-  --chart-3: oklch(0.769 0.188 70.08); /* Teal variant */
-  --chart-4: oklch(0.627 0.265 303.9); /* Lighter green */
-  --chart-5: oklch(0.645 0.246 16.439); /* Lighter red */
+  --chart-1: #64D2FF; /* Light Cyan */
+  --chart-2: #FF9F0A; /* Light Orange */
+  --chart-3: #30D158; /* Light Green */
+  --chart-4: #BF5AF2; /* Light Purple */
+  --chart-5: #FF453A; /* Light Red */
   --sidebar: oklch(0.205 0 0); /* Dark sidebar */
   --sidebar-foreground: oklch(0.985 0 0); /* Light sidebar text */
   --sidebar-primary: oklch(0.488 0.243 264.376); /* Dark sidebar primary */
@@ -73,7 +73,8 @@
   --sidebar-accent: oklch(0.269 0 0); /* Amber accent */
   --sidebar-accent-foreground: oklch(0.985 0 0); /* Dark text on accent */
   --sidebar-border: oklch(0.269 0 0); /* Dark sidebar border */
-  --sidebar-ring: oklch(0.439 0 0); /* Cyan ring */
+    --sidebar-ring: oklch(0.439 0 0); /* Cyan ring */
+  }
 }
 
 @theme inline {
@@ -113,6 +114,11 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  
+  /* HIG Custom Shadows */
+  --shadow-apple: 0 10px 40px rgba(0,0,0,0.08);
+  --shadow-apple-soft: 0 4px 20px rgba(0,0,0,0.05);
+  --shadow-apple-glass: 0 8px 32px rgba(0,0,0,0.12);
 }
 
 @layer base {
