@@ -38,8 +38,21 @@ import {
   X,
 } from "lucide-react"
 import { useState, useEffect } from "react"
-import { format } from "date-fns"
+import { format, subDays, subMonths } from "date-fns"
 import { formatCurrency } from "@/lib/currency"
+import { getFinancialData } from "@/lib/storage"
+import { motion } from "framer-motion"
+import { DateRange } from "react-day-picker"
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { staggerChildren: 0.1 } }
+}
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 20, scale: 0.98 },
+  visible: { opacity: 1, y: 0, scale: 1, transition: { type: "spring" as const, stiffness: 250, damping: 25 } }
+}
 
 interface MetricCardProps {
   title: string
@@ -51,20 +64,18 @@ interface MetricCardProps {
 
 function MetricCard({ title, value, change, changeType, icon }: MetricCardProps) {
   return (
-    <Card className="border-border/50 bg-card/50 backdrop-blur-sm hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
-      <CardContent className="p-4 sm:p-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="p-2 sm:p-3 bg-gradient-to-br from-primary/10 to-primary/5 rounded-xl border border-primary/10">
+    <Card className="border-0 bg-card/50 backdrop-blur-sm hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
+      <CardContent className="p-4 sm:p-6 flex flex-col justify-between h-full">
+        <div className="flex items-start justify-between space-y-0 pb-2">
+          <p className="tracking-tight text-xs sm:text-sm font-medium text-muted-foreground">{title}</p>
+          <div className="p-1.5 sm:p-2 bg-gradient-to-br from-primary/10 to-primary/5 rounded-lg border border-primary/10">
               {icon}
-            </div>
-            <div>
-              <p className="text-xs sm:text-sm text-muted-foreground">{title}</p>
-              <p className="text-lg sm:text-2xl font-bold text-foreground">{value}</p>
-            </div>
           </div>
+        </div>
+        <div className="text-lg sm:text-2xl font-bold text-foreground truncate mt-1 sm:mt-2">{value}</div>
+        <div className="flex items-center mt-1 sm:mt-2">
           <div
-            className={`flex items-center space-x-1 px-2 sm:px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium ${
+            className={`flex items-center space-x-1 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-md text-[10px] sm:text-xs font-medium ${
               changeType === "positive"
                 ? "bg-chart-4/10 text-chart-4 border border-chart-4/20"
                 : "bg-chart-5/10 text-chart-5 border border-chart-5/20"
@@ -85,7 +96,7 @@ function MetricCard({ title, value, change, changeType, icon }: MetricCardProps)
 
 function IncomeExpenseChart({ data }: { data: any[] }) {
   return (
-    <Card className="border-border/50 bg-card/50 backdrop-blur-sm hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
+    <Card className="border-0 bg-card/50 backdrop-blur-sm hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 overflow-hidden min-w-0">
       <CardHeader className="pb-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
@@ -104,22 +115,22 @@ function IncomeExpenseChart({ data }: { data: any[] }) {
       <CardContent className="pt-0">
         <ChartContainer
           config={{
-            income: { label: "Income", color: "hsl(var(--chart-4))" },
-            expenses: { label: "Expenses", color: "hsl(var(--chart-5))" },
+            income: { label: "Income", color: "var(--color-chart-4)" },
+            expenses: { label: "Expenses", color: "var(--color-chart-5)" },
           }}
           className="h-64 sm:h-80"
         >
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+            <BarChart data={data} margin={{ top: 20, right: 45, left: 35, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" className="stroke-border/30" />
               <XAxis
-                dataKey="month"
-                tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
-                axisLine={{ stroke: "hsl(var(--border))" }}
+                dataKey="label"
+                tick={{ fontSize: 12, fill: "var(--color-muted-foreground)" }}
+                axisLine={{ stroke: "var(--color-border)" }}
+                tickLine={false}
               />
               <YAxis
-                tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
-                axisLine={{ stroke: "hsl(var(--border))" }}
+                tick={{ fontSize: 12, fill: "var(--color-muted-foreground)" }}
+                axisLine={{ stroke: "var(--color-border)" }}
                 tickFormatter={(value) => formatCurrency(value / 1000) + "k"}
               />
               <ChartTooltip
@@ -129,7 +140,6 @@ function IncomeExpenseChart({ data }: { data: any[] }) {
               <Bar dataKey="income" fill="var(--color-income)" radius={[4, 4, 0, 0]} />
               <Bar dataKey="expenses" fill="var(--color-expenses)" radius={[4, 4, 0, 0]} />
             </BarChart>
-          </ResponsiveContainer>
         </ChartContainer>
       </CardContent>
     </Card>
@@ -138,7 +148,7 @@ function IncomeExpenseChart({ data }: { data: any[] }) {
 
 function ExpenseCategoriesChart({ data }: { data: any[] }) {
   return (
-    <Card className="border-border/50 bg-card/50 backdrop-blur-sm hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
+    <Card className="border-0 bg-card/50 backdrop-blur-sm hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 overflow-hidden min-w-0">
       <CardHeader className="pb-4">
         <div className="flex items-center space-x-3">
           <div className="p-2 bg-gradient-to-br from-primary/10 to-primary/5 rounded-lg border border-primary/10">
@@ -160,7 +170,12 @@ function ExpenseCategoriesChart({ data }: { data: any[] }) {
                     <Cell key={`cell-${index}`} fill={entry.color} />
                   ))}
                 </Pie>
-                <Tooltip formatter={(value: number) => [formatCurrency(value), "Amount"]} />
+                <Tooltip 
+                  formatter={(value: number) => [formatCurrency(value), "Amount"]} 
+                  contentStyle={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)', borderRadius: '12px' }}
+                  itemStyle={{ color: 'var(--color-foreground)' }}
+                  labelStyle={{ color: 'var(--color-muted-foreground)' }}
+                />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -185,7 +200,7 @@ function ExpenseCategoriesChart({ data }: { data: any[] }) {
 
 function TopMerchantsTable({ data }: { data: any[] }) {
   return (
-    <Card className="border-border/50 bg-card/50 backdrop-blur-sm hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
+    <Card className="border-0 bg-card/50 backdrop-blur-sm hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
       <CardHeader className="pb-4">
         <CardTitle className="text-lg sm:text-xl font-bold text-foreground font-sans">Top Merchants</CardTitle>
         <p className="text-xs sm:text-sm text-muted-foreground">Your most frequent spending destinations</p>
@@ -219,7 +234,7 @@ function TopMerchantsTable({ data }: { data: any[] }) {
 
 export default function ReportsContent({ user, profile }: { user: any; profile: any }) {
   const [selectedPeriod, setSelectedPeriod] = useState("12m")
-  const [dateRange, setDateRange] = useState<{ from?: Date; to?: Date }>({})
+  const [dateRange, setDateRange] = useState<DateRange | undefined>()
   const [categoryFilter, setCategoryFilter] = useState("all")
   const [accountFilter, setAccountFilter] = useState("all")
   const [showFilters, setShowFilters] = useState(false)
@@ -232,70 +247,115 @@ export default function ReportsContent({ user, profile }: { user: any; profile: 
   const [accounts, setAccounts] = useState<any[]>([])
 
   useEffect(() => {
-    // Load data from localStorage
-    const transactions = JSON.parse(localStorage.getItem("transactions") || "[]")
-    const accountsData = JSON.parse(localStorage.getItem("accounts") || "[]")
-    const budgets = JSON.parse(localStorage.getItem("budgets") || "[]")
+    const data = getFinancialData()
+    setAccounts(data.accounts)
 
-    setAccounts(accountsData)
+    let filteredTransactions = data.transactions
 
-    // Generate monthly data from transactions
-    const monthlyStats = generateMonthlyData(transactions)
+    if (accountFilter !== "all") {
+      filteredTransactions = filteredTransactions.filter((t: any) => t.accountId === accountFilter)
+    }
+
+    if (categoryFilter !== "all") {
+      filteredTransactions = filteredTransactions.filter((t: any) => t.category === categoryFilter)
+    }
+
+    if (dateRange?.from) {
+      filteredTransactions = filteredTransactions.filter((t: any) => {
+        const txDate = new Date(t.date)
+        const fromDate = new Date(dateRange.from!)
+        fromDate.setHours(0,0,0,0)
+        
+        let toDate = new Date()
+        if (dateRange.to) {
+          toDate = new Date(dateRange.to)
+        }
+        toDate.setHours(23,59,59,999)
+        
+        return txDate >= fromDate && txDate <= toDate
+      })
+    } else {
+      let startDate = new Date()
+      switch (selectedPeriod) {
+        case "12m":
+          startDate = subMonths(new Date(), 12)
+          break
+        case "3m":
+          startDate = subMonths(new Date(), 3)
+          break
+        case "30d":
+          startDate = subDays(new Date(), 30)
+          break
+        case "7d":
+          startDate = subDays(new Date(), 7)
+          break
+      }
+      filteredTransactions = filteredTransactions.filter((t: any) => new Date(t.date) >= startDate)
+    }
+
+    const monthlyStats = generateMonthlyData(filteredTransactions, selectedPeriod, dateRange)
     setMonthlyData(monthlyStats)
 
-    // Generate category data from budgets and transactions
-    const categoryStats = generateCategoryData(transactions, budgets)
+    const categoryStats = generateCategoryData(filteredTransactions, data.budgetCategories)
     setCategoryData(categoryStats)
 
-    // Generate weekly spending data
-    const weeklyStats = generateWeeklyData(transactions)
+    const weeklyStats = generateWeeklyData(filteredTransactions, selectedPeriod, dateRange)
     setWeeklySpendingData(weeklyStats)
 
-    // Generate top merchants data
-    const merchantStats = generateMerchantData(transactions)
+    const merchantStats = generateMerchantData(filteredTransactions)
     setTopMerchantsData(merchantStats)
   }, [selectedPeriod, categoryFilter, accountFilter, dateRange])
 
-  const generateMonthlyData = (transactions: any[]) => {
-    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-    const currentYear = new Date().getFullYear()
+  const generateMonthlyData = (transactions: any[], period: string, dateRange: any) => {
+    let isDaily = period === "7d" || period === "30d"
+    if (dateRange?.from && dateRange?.to) {
+      const diffTime = Math.abs(dateRange.to.getTime() - dateRange.from.getTime())
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+      isDaily = diffDays <= 31
+    } else if (dateRange?.from) {
+      isDaily = true
+    }
 
-    return months.map((month) => {
-      const monthTransactions = transactions.filter((t) => {
-        const transactionDate = new Date(t.date)
-        return transactionDate.getFullYear() === currentYear && months[transactionDate.getMonth()] === month
-      })
+    const buckets: { [key: string]: { income: number; expenses: number } } = {}
+    
+    const sortedTx = [...transactions].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
 
-      const income = monthTransactions.filter((t) => t.type === "income").reduce((sum, t) => sum + t.amount, 0)
-
-      const expenses = monthTransactions.filter((t) => t.type === "expense").reduce((sum, t) => sum + t.amount, 0)
-
-      return {
-        month,
-        income,
-        expenses,
-        savings: income - expenses,
-        investments: income * 0.15, // Assume 15% goes to investments
+    sortedTx.forEach(t => {
+      const d = new Date(t.date)
+      const label = isDaily ? format(d, "MMM dd") : format(d, "MMM yyyy")
+      
+      if (!buckets[label]) {
+        buckets[label] = { income: 0, expenses: 0 }
       }
+      if (t.type === "income" || t.type === "credit") buckets[label].income += t.amount
+      if (t.type === "expense" || t.type === "debit") buckets[label].expenses += Math.abs(t.amount)
     })
+
+    return Object.entries(buckets).map(([label, data]) => ({
+      label,
+      income: data.income,
+      expenses: data.expenses,
+      savings: data.income - data.expenses,
+      investments: data.income * 0.15,
+    }))
   }
 
   const generateCategoryData = (transactions: any[], budgets: any[]) => {
     const categoryTotals: { [key: string]: number } = {}
     const colors = [
-      "hsl(var(--chart-1))",
-      "hsl(var(--chart-2))",
-      "hsl(var(--chart-3))",
-      "hsl(var(--chart-4))",
-      "hsl(var(--chart-5))",
-      "hsl(var(--secondary))",
-      "hsl(var(--muted-foreground))",
+      "var(--color-chart-1)",
+      "var(--color-chart-2)",
+      "var(--color-chart-3)",
+      "var(--color-chart-4)",
+      "var(--color-chart-5)",
+      "var(--color-secondary)",
+      "var(--color-muted-foreground)",
     ]
 
     transactions
-      .filter((t) => t.type === "expense")
+      .filter((t) => t.type === "expense" || t.type === "debit")
       .forEach((t) => {
-        categoryTotals[t.category] = (categoryTotals[t.category] || 0) + t.amount
+        categoryTotals[t.category] = (categoryTotals[t.category] || 0) + Math.abs(t.amount)
       })
 
     return Object.entries(categoryTotals).map(([name, value], index) => ({
@@ -305,37 +365,44 @@ export default function ReportsContent({ user, profile }: { user: any; profile: 
     }))
   }
 
-  const generateWeeklyData = (transactions: any[]) => {
-    const weeks = ["Week 1", "Week 2", "Week 3", "Week 4"]
-    const currentMonth = new Date().getMonth()
-    const currentYear = new Date().getFullYear()
+  const generateWeeklyData = (transactions: any[], period: string, dateRange: any) => {
+    let isDaily = period === "7d" || period === "30d"
+    if (dateRange?.from && dateRange?.to) {
+      const diffTime = Math.abs(dateRange.to.getTime() - dateRange.from.getTime())
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+      isDaily = diffDays <= 31
+    } else if (dateRange?.from) {
+      isDaily = true
+    }
 
-    return weeks.map((week, index) => {
-      const weekStart = new Date(currentYear, currentMonth, index * 7 + 1)
-      const weekEnd = new Date(currentYear, currentMonth, (index + 1) * 7)
+    const buckets: { [key: string]: number } = {}
+    const sortedTx = [...transactions]
+      .filter(t => t.type === "expense" || t.type === "debit")
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
 
-      const weekTransactions = transactions.filter((t) => {
-        const transactionDate = new Date(t.date)
-        return transactionDate >= weekStart && transactionDate <= weekEnd && t.type === "expense"
-      })
-
-      const amount = weekTransactions.reduce((sum, t) => sum + t.amount, 0)
-
-      return { week, amount }
+    sortedTx.forEach(t => {
+      const d = new Date(t.date)
+      const label = isDaily ? format(d, "MMM dd") : format(d, "MMM yyyy")
+      buckets[label] = (buckets[label] || 0) + Math.abs(t.amount)
     })
+
+    return Object.entries(buckets).map(([label, amount]) => ({
+      label,
+      amount
+    }))
   }
 
   const generateMerchantData = (transactions: any[]) => {
     const merchantTotals: { [key: string]: { amount: number; transactions: number; category: string } } = {}
 
     transactions
-      .filter((t) => t.type === "expense")
+      .filter((t) => t.type === "expense" || t.type === "debit")
       .forEach((t) => {
         const merchant = t.description || "Unknown Merchant"
         if (!merchantTotals[merchant]) {
           merchantTotals[merchant] = { amount: 0, transactions: 0, category: t.category }
         }
-        merchantTotals[merchant].amount += t.amount
+        merchantTotals[merchant].amount += Math.abs(t.amount)
         merchantTotals[merchant].transactions += 1
       })
 
@@ -372,15 +439,13 @@ export default function ReportsContent({ user, profile }: { user: any; profile: 
     URL.revokeObjectURL(url)
   }
 
-  // Calculate metrics from current data
   const avgIncome = monthlyData.reduce((sum, m) => sum + m.income, 0) / Math.max(monthlyData.length, 1)
   const avgExpenses = monthlyData.reduce((sum, m) => sum + m.expenses, 0) / Math.max(monthlyData.length, 1)
   const savingsRate = avgIncome > 0 ? ((avgIncome - avgExpenses) / avgIncome) * 100 : 0
   const netWorthGrowth = monthlyData.reduce((sum, m) => sum + m.savings, 0)
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      {/* Filters and Export */}
+    <motion.div className="space-y-8 sm:space-y-12" variants={containerVariants} initial="hidden" animate="visible">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2">
           {periods.map((period) => (
@@ -399,7 +464,7 @@ export default function ReportsContent({ user, profile }: { user: any; profile: 
             </Button>
           ))}
         </div>
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <Popover open={showDatePicker} onOpenChange={setShowDatePicker}>
             <PopoverTrigger asChild>
               <Button
@@ -412,7 +477,7 @@ export default function ReportsContent({ user, profile }: { user: any; profile: 
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="end">
-              <Calendar mode="range" selected={dateRange} onSelect={setDateRange} numberOfMonths={2} />
+              <Calendar mode="range" selected={dateRange} onSelect={setDateRange} numberOfMonths={1} />
             </PopoverContent>
           </Popover>
 
@@ -469,7 +534,7 @@ export default function ReportsContent({ user, profile }: { user: any; profile: 
                     onClick={() => {
                       setCategoryFilter("all")
                       setAccountFilter("all")
-                      setDateRange({})
+                      setDateRange(undefined)
                     }}
                   >
                     Clear All
@@ -490,8 +555,7 @@ export default function ReportsContent({ user, profile }: { user: any; profile: 
         </div>
       </div>
 
-      {/* Active Filters Display */}
-      {(categoryFilter !== "all" || accountFilter !== "all" || dateRange.from) && (
+      {(categoryFilter !== "all" || accountFilter !== "all" || dateRange?.from) && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm text-muted-foreground">Active filters:</span>
           {categoryFilter !== "all" && (
@@ -510,12 +574,12 @@ export default function ReportsContent({ user, profile }: { user: any; profile: 
               </button>
             </div>
           )}
-          {dateRange.from && (
+          {dateRange?.from && (
             <div className="flex items-center gap-1 px-2 py-1 bg-primary/10 text-primary rounded-md text-xs">
               <span>
                 {format(dateRange.from, "MMM dd")} - {dateRange.to ? format(dateRange.to, "MMM dd") : "Present"}
               </span>
-              <button onClick={() => setDateRange({})}>
+              <button onClick={() => setDateRange(undefined)}>
                 <X className="h-3 w-3" />
               </button>
             </div>
@@ -523,8 +587,7 @@ export default function ReportsContent({ user, profile }: { user: any; profile: 
         </div>
       )}
 
-      {/* Key Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      <motion.div variants={itemVariants} className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
         <MetricCard
           title="Average Monthly Income"
           value={formatCurrency(avgIncome)}
@@ -553,52 +616,56 @@ export default function ReportsContent({ user, profile }: { user: any; profile: 
           changeType="positive"
           icon={<DollarSign className="h-4 w-4 sm:h-6 sm:w-6 text-primary" />}
         />
-      </div>
+      </motion.div>
 
-      {/* Charts */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 sm:gap-6">
+      <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 overflow-hidden min-w-0">
         <IncomeExpenseChart data={monthlyData} />
         <ExpenseCategoriesChart data={categoryData} />
-      </div>
+      </motion.div>
 
-      {/* Additional Analytics */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+      <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 overflow-hidden min-w-0">
         <TopMerchantsTable data={topMerchantsData} />
-        <Card className="border-border/50 bg-card/50 backdrop-blur-sm hover:shadow-lg hover:shadow-primary/5 transition-all duration-300">
+        <Card className="border-0 bg-card/50 backdrop-blur-sm hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 overflow-hidden min-w-0">
           <CardHeader className="pb-4">
             <CardTitle className="text-lg sm:text-xl font-bold text-foreground font-sans">
-              Weekly Spending Trend
+              Spending Trend
             </CardTitle>
-            <p className="text-xs sm:text-sm text-muted-foreground">Spending pattern over the last 4 weeks</p>
+            <p className="text-xs sm:text-sm text-muted-foreground">Spending pattern over time</p>
           </CardHeader>
           <CardContent className="pt-0">
             <ResponsiveContainer width="100%" height={200}>
-              <LineChart data={weeklySpendingData}>
+              <LineChart data={weeklySpendingData} margin={{ top: 20, right: 45, left: 35, bottom: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" className="stroke-border/30" />
                 <XAxis
-                  dataKey="week"
-                  tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
-                  axisLine={{ stroke: "hsl(var(--border))" }}
+                  dataKey="label"
+                  tick={{ fontSize: 12, fill: "var(--color-muted-foreground)" }}
+                  axisLine={{ stroke: "var(--color-border)" }}
                 />
                 <YAxis
-                  tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
-                  axisLine={{ stroke: "hsl(var(--border))" }}
+                  width={70}
+                  tick={{ fontSize: 12, fill: "var(--color-muted-foreground)" }}
+                  axisLine={{ stroke: "var(--color-border)" }}
                   tickFormatter={(value) => formatCurrency(value)}
                 />
-                <Tooltip formatter={(value: number) => [formatCurrency(value), "Amount"]} />
+                <Tooltip 
+                  formatter={(value: number) => [formatCurrency(value), "Amount"]} 
+                  contentStyle={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)', borderRadius: '12px' }}
+                  itemStyle={{ color: 'var(--color-foreground)' }}
+                  labelStyle={{ color: 'var(--color-muted-foreground)' }}
+                />
                 <Line
                   type="monotone"
                   dataKey="amount"
-                  stroke="hsl(var(--primary))"
+                  stroke="var(--color-primary)"
                   strokeWidth={3}
-                  dot={{ fill: "hsl(var(--primary))", strokeWidth: 2, r: 5 }}
-                  activeDot={{ r: 7, stroke: "hsl(var(--primary))", strokeWidth: 2, fill: "hsl(var(--background))" }}
+                  dot={{ fill: "var(--color-primary)", strokeWidth: 2, r: 5 }}
+                  activeDot={{ r: 7, stroke: "var(--color-primary)", strokeWidth: 2, fill: "var(--color-background)" }}
                 />
               </LineChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   )
 }
